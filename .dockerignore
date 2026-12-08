@@ -1,0 +1,21 @@
+node_modules
+.git
+config.json
+appState*.json
+data*.json
+daniel-stats*.json
+bot-status*.json
+backups
+*.env
+*.zip
+*.tar.gz
+
+# Runtime status and temporary files
+daniel-panel-status*.json
+session-cache/
+media-cache/
+*.log
+*.pem
+*.key
+.env
+.env.*

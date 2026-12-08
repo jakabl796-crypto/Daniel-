@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b10">
+  <title>DANIEL — Control Center</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="loginView" class="login-shell">
+    <div class="login-art">
+      <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+      <div class="login-emblem" aria-hidden="true"><span>D</span></div>
+      <div class="login-wordmark">DANIEL<span>CONTROL CENTER</span></div>
+      <p>منصة تشغيل وإدارة DANIEL</p>
+      <div class="login-foot"><i></i> SECURE ACCESS · TWO SESSION SYSTEM</div>
+    </div>
+    <form id="loginForm" class="login-card">
+      <div class="eyebrow">DANIEL / PRIVATE CONTROL PANEL</div>
+      <h1>مرحباً بك في <span class="login-accent">DANIEL</span></h1>
+      <p class="muted">أدخل كلمة مرور اللوحة للمتابعة إلى مركز التحكم.</p>
+      <label for="password">كلمة مرور اللوحة</label>
+      <div class="password-wrap"><input id="password" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور" required><button type="button" id="showPassword" aria-label="إظهار كلمة المرور">◉</button></div>
+      <button class="primary-btn full" type="submit">دخول إلى اللوحة <span>←</span></button>
+      <div id="loginError" class="form-error"></div>
+      <div class="login-secure"><span>⌑</span> استخدم كلمة المرور المضبوطة في متغير <bdi>PANEL_PASSWORD</bdi>.</div>
+    </form>
+  </div>
+
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand-row"><div class="brand-mark"><span>D</span></div><div><strong>DANIEL</strong><small>CONTROL CENTER</small></div></div>
+      <div class="side-label">القائمة الرئيسية</div>
+      <nav class="side-nav">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span> نظرة عامة</button>
+        <button class="nav-item" data-view="commands"><span class="nav-icon">⌘</span> دليل الأوامر</button>
+        <button class="nav-item" data-view="sessions"><span class="nav-icon">◉</span> إدارة الجلسات <b>02</b></button>
+        <button class="nav-item" data-view="activity"><span class="nav-icon">⌁</span> سجل النشاط</button>
+        <button class="nav-item" data-view="music"><span class="nav-icon">♫</span> مركز الموسيقى</button>
+      </nav>
+      <div class="side-bottom">
+        <div class="server-mini"><span class="pulse-dot"></span><div><b>النظام متصل</b><small>لوحة التحكم تعمل</small></div></div>
+        <button id="logoutBtn" class="logout-btn"><span>↪</span> تسجيل الخروج</button>
+        <div class="side-version">DANIEL PANEL <span>v2.0.0</span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>DANIEL</span><i>/</i><b id="crumbTitle">نظرة عامة</b></div>
+        <div class="top-actions"><div class="top-live"><span class="pulse-dot"></span> LIVE SYSTEM</div><div class="top-date" id="topDate">--</div><div class="profile-chip"><span class="profile-avatar">D</span><div><b>المدير</b><small>Administrator</small></div></div></div>
+      </header>
+
+      <section id="overviewView" class="view-section">
+        <div class="hero-heading"><div><div class="eyebrow">MESSENGER AUTOMATION / OVERVIEW</div><h1>مركز <span>التحكم</span></h1><p>مراقبة مباشرة، تحكم مستقل، وإدارة آمنة لجلسَتي Messenger.</p></div><button class="ghost-btn" id="refreshBtn"><span>⟳</span> تحديث البيانات</button></div>
+
+        <div class="metric-grid">
+          <article class="metric-card"><div class="metric-top"><span>الجلسات النشطة</span><span class="metric-icon violet">◉</span></div><div class="metric-value" id="onlineCount">0 <small>/ 2</small></div><div class="metric-note"><i class="mini-dot"></i> حالة الاتصال الآن</div></article>
+          <article class="metric-card"><div class="metric-top"><span>إجمالي الرسائل</span><span class="metric-icon cyan">✉</span></div><div class="metric-value" id="messageCount">0</div><div class="metric-note">من سجلات الجلستين</div></article>
+          <article class="metric-card"><div class="metric-top"><span>الأوامر المنفذة</span><span class="metric-icon amber">⌘</span></div><div class="metric-value" id="commandCount">0</div><div class="metric-note">إجمالي الاستخدام المسجل</div></article>
+          <article class="metric-card"><div class="metric-top"><span>استهلاك الذاكرة</span><span class="metric-icon green">▤</span></div><div class="metric-value" id="memoryValue">— <small>MB</small></div><div class="metric-note" id="nodeValue">Node.js</div></article>
+        </div>
+
+        <div class="section-heading"><div><div class="eyebrow">LIVE SESSION MONITOR</div><h2>الجلسات</h2></div><button class="text-btn" data-goto="sessions">إدارة الجلسات <span>←</span></button></div>
+        <div class="session-grid" id="overviewSessions"></div>
+
+        <div class="bottom-grid">
+          <article class="panel-card system-card"><div class="panel-heading"><div><span class="heading-mark">⌁</span><div><h3>حالة النظام</h3><small>معلومات بيئة التشغيل</small></div></div><span class="status-pill online"><i></i> مستقر</span></div><div class="system-rows"><div><span>إصدار Node.js</span><b id="systemNode">—</b></div><div><span>بيئة التشغيل</span><b id="systemPlatform">—</b></div><div><span>مدة تشغيل اللوحة</span><b id="panelUptime">—</b></div><div><span>مدة تشغيل الخادم</span><b id="systemUptime">—</b></div><div><span>الذاكرة الحرة</span><b id="freeMemory">—</b></div><div><span>استخدام Heap</span><b id="heapUsage">—</b></div><div><span>حمل المعالج (1 / 5 / 15)</span><b id="cpuLoad">—</b></div></div></article>
+          <article class="panel-card quick-card"><div class="panel-heading"><div><span class="heading-mark purple">✧</span><div><h3>تحكم سريع</h3><small>إجراءات الجلسات</small></div></div></div><div class="quick-actions"><button id="startAllBtn"><span class="quick-symbol start">▶</span><span><b>تشغيل الجلسات</b><small>بدء الجلسات المتوقفة</small></span><i>←</i></button><button id="stopAllBtn"><span class="quick-symbol stop">■</span><span><b>إيقاف الجلسات</b><small>إيقاف الجلسات النشطة</small></span><i>←</i></button></div></article>
+        </div>
+        <article class="panel-card protection-card">
+          <div class="panel-heading"><div><span class="heading-mark purple">✧</span><div><h3>طبقات الحماية</h3><small>حالة الضوابط المفعّلة فعلياً في اللوحة والبوت</small></div></div><span id="protectionCount" class="status-pill online">—</span></div>
+          <div id="protectionLayers" class="protection-list"><div class="terminal-empty">جارٍ تحميل حالة الحماية…</div></div>
+        </article>
+      </section>
+
+      <section id="commandsView" class="view-section hidden">
+        <div class="hero-heading"><div><div class="eyebrow">DANIEL / COMMAND DIRECTORY</div><h1>دليل <span>الأوامر</span></h1><p>الأوامر المعروضة تستخدم بادئة الجلسة الأولى، وجميعها مخصصة للمطورين المسجلين فقط.</p></div></div>
+        <div id="commandDirectory" class="command-category-grid"></div>
+        <div class="panel-card guide-card"><div class="guide-icon">ⓘ</div><div><b>ملاحظات الاستخدام</b><p>استخدم البادئة الحالية قبل الأمر. كل أمر محمي بفحص صلاحية المطور من جهة الخادم. لا يكفي إخفاء الأمر من الواجهة لتشغيله.</p></div></div>
+      </section>
+
+      <section id="sessionsView" class="view-section hidden">
+        <div class="hero-heading"><div><div class="eyebrow">SESSION MANAGEMENT</div><h1>إدارة <span>الجلسات</span></h1><p>تحكم مستقل في حسابي Messenger وإعدادات هوية كل جلسة وصلاحيات المطوّر.</p></div><div class="session-count"><b>02</b><span>SESSION SLOTS</span></div></div>
+        <div class="session-grid session-grid-large" id="fullSessions"></div>
+        <div class="panel-card guide-card"><div class="guide-icon">ⓘ</div><div><b>ملاحظة حول ملفات تسجيل الدخول</b><p>كل جلسة تستخدم ملف appState منفصلاً. احفظ الملفات في مساحة تخزين دائمة على الاستضافة، ولا تشاركها مع أي شخص.</p></div></div>
+      </section>
+
+      <section id="musicView" class="view-section hidden">
+        <div class="hero-heading"><div><div class="eyebrow">DANIEL MUSIC / AUDIO DELIVERY</div><h1>مركز <span>الموسيقى</span></h1><p>صفحة تشخيص بيئة الصوت؛ لا توجد أوامر أغاني ضمن قائمة أوامر البوت الحالية.</p></div><button class="ghost-btn" id="refreshMusicBtn"><span>⟳</span> فحص المتطلبات</button></div>
+        <div class="music-status-grid">
+          <article class="panel-card music-status-card"><div class="music-status-head"><span>مكتبة البحث</span><b id="musicSearchStatus" class="status-pill">جارٍ الفحص</b></div><p id="musicSearchVersion">yt-search</p></article>
+          <article class="panel-card music-status-card"><div class="music-status-head"><span>yt-dlp</span><b id="musicYtdlpStatus" class="status-pill">جارٍ الفحص</b></div><p id="musicYtdlpVersion">—</p></article>
+          <article class="panel-card music-status-card"><div class="music-status-head"><span>FFmpeg</span><b id="musicFfmpegStatus" class="status-pill">جارٍ الفحص</b></div><p id="musicFfmpegVersion">—</p></article>
+        </div>
+        <article class="panel-card music-guide">
+          <div class="panel-heading"><div><span class="heading-mark purple">♫</span><div><h3>تشخيص الصوت</h3><small>فحص المتطلبات المثبتة على الخادم</small></div></div><span id="musicReadyBadge" class="status-pill">جارٍ الفحص</span></div>
+          <p>تعرض هذه الصفحة حالة أدوات الصوت المثبتة فقط. تم حذف أوامر البوت القديمة، ولم يعد هناك أمر أغنية داخل Messenger.</p>
+          <div class="field-hint">يعتمد التشغيل الكامل على تثبيت yt-dlp وFFmpeg في صورة Docker. يتم حذف ملفات الصوت المؤقتة بعد محاولة الإرسال.</div>
+        </article>
+      </section>
+
+      <section id="activityView" class="view-section hidden">
+        <div class="hero-heading"><div><div class="eyebrow">LIVE PROCESS OUTPUT</div><h1>سجل <span>النشاط</span></h1><p>رسائل التشغيل والأخطاء الصادرة من كل جلسة.</p></div><button class="ghost-btn" id="clearLogsViewRefresh"><span>⟳</span> تحديث السجل</button></div>
+        <div class="logs-toolbar"><div class="log-tabs"><button class="active" data-log-session="1">الجلسة الأولى</button><button data-log-session="2">الجلسة الثانية</button></div><span class="logs-live"><i class="pulse-dot"></i> آخر 250 سطراً</span></div>
+        <div class="terminal-panel"><div class="terminal-top"><div class="terminal-lights"><i></i><i></i><i></i></div><span id="terminalTitle">SESSION 01 / OUTPUT</span><button id="copyLogsBtn">نسخ السجل ⧉</button></div><div class="terminal-body" id="terminalBody"><div class="terminal-empty">لا توجد سجلات بعد. شغّل الجلسة لعرض المخرجات.</div></div></div>
+      </section>
+
+      <footer class="page-footer"><span>DANIEL OPERATIONS</span><span>TWO SESSIONS · ONE CONTROL CENTER <i>✦</i></span></footer>
+    </main>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head"><div><div class="eyebrow" id="modalEyebrow">SESSION SETTINGS</div><h2 id="modalTitle">إعدادات الجلسة</h2></div><button class="modal-close" id="modalClose" aria-label="إغلاق">×</button></div>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <div id="toastArea" class="toast-area" aria-live="polite"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

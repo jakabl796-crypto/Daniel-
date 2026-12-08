@@ -1,0 +1,25 @@
+{
+  "name": "daniel-messenger-bot",
+  "version": "1.0.0",
+  "description": "DANIEL Messenger bot with a two-session web control panel",
+  "main": "index.js",
+  "scripts": {
+    "start": "node panel.js",
+    "start:bot": "node DANIEL/index.js",
+    "test": "node --test DANIEL/tests/*.test.js"
+  },
+  "dependencies": {
+    "@dongdev/fca-unofficial": "4.0.3",
+    "@napi-rs/canvas": "^1.2.1",
+    "arabic-persian-reshaper": "^1.0.1",
+    "bidi-js": "^1.1.0",
+    "pureimage": "^0.5.0",
+    "yt-search": "^2.13.1"
+  },
+  "overrides": {
+    "es5-ext": "0.10.53"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
