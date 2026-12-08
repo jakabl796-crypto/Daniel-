@@ -12,10 +12,17 @@ const LINE_HEIGHT = 43;
 const MAX_MESSAGES = 18;
 const MAX_BODY_LENGTH = 900;
 
-const REGULAR_FONT = "/system/fonts/NotoNaskhArabic-Regular.ttf";
-const BOLD_FONT = "/system/fonts/NotoNaskhArabic-Bold.ttf";
+const FONT_DIRS = [
+  "/system/fonts",
+  "/usr/share/fonts/truetype/noto",
+  "/usr/share/fonts/noto",
+  "/usr/share/fonts/opentype/noto"
+];
+const findFont = name => FONT_DIRS.map(dir => path.join(dir, name)).find(file => fs.existsSync(file));
+const REGULAR_FONT = findFont("NotoNaskhArabic-Regular.ttf");
+const BOLD_FONT = findFont("NotoNaskhArabic-Bold.ttf");
 
-if (!fs.existsSync(REGULAR_FONT) || !fs.existsSync(BOLD_FONT)) {
+if (!REGULAR_FONT || !BOLD_FONT) {
   throw new Error("DANIEL CHAT: Arabic fonts not found");
 }
 
