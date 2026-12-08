@@ -35,3 +35,6 @@ Fca_Database/
 *.bak
 *.bak-*
 *.backup*
+
+# Local backup files
+*.before-*
