@@ -71,7 +71,8 @@ function normalizeData(value) {
     nikActive: cleanMap(data.nikActive),
     nmGuard: cleanNmGuard(data.nmGuard),
     addlok: {
-      list: cleanAddlokList(objectOrEmpty(data.addlok).list)
+      list: cleanAddlokList(objectOrEmpty(data.addlok).list),
+      enabledThreads: cleanIdList(objectOrEmpty(data.addlok).enabledThreads)
     }
   };
 }

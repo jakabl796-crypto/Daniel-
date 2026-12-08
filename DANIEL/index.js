@@ -309,6 +309,17 @@ fcaLogin({ appState }, { listenEvents: true, selfListen: false, emitReady: true 
       return;
     }
     if (!event) return;
+
+    if (commands.addlok && typeof commands.addlok.handleGroupLeave === "function") {
+      try {
+        await commands.addlok.handleGroupLeave(
+          api, event, loadData, saveData, currentBotId
+        );
+      } catch (addlokError) {
+        console.error("[ADDLOK EVENT]", sanitizeLog(addlokError));
+      }
+    }
+
     if (!["message", "message_reply"].includes(event.type)) return;
     if (!safety.acceptEvent(event, currentBotId)) return;
 
