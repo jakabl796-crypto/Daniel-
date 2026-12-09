@@ -113,6 +113,8 @@ function pushLog(id, stream, value) {
   for (const line of text.split(/\r?\n/)) {
     if (!line) continue;
     lines.push({ time: new Date().toISOString(), stream, text: line.slice(0, 1200) });
+    // نسخة (منقّحة من الأسرار) إلى stdout حتى تظهر في سجلات Railway وتبقى بعد إعادة التشغيل.
+    (stream === "stderr" || stream === "error" ? console.error : console.log)(`[S${id}:${stream}] ${line.slice(0, 600)}`);
   }
   if (lines.length > 500) lines.splice(0, lines.length - 500);
 }
@@ -668,7 +670,7 @@ server.listen(PORT, HOST, () => {
   persistPanelStatus(true);
   panelStatusTimer = setInterval(() => persistPanelStatus(true), 5000);
   panelStatusTimer.unref?.();
-  if (String(process.env.AUTO_START_SESSIONS || "true").toLowerCase() !== "false") {
+  if (String(process.env.AUTO_START_SESSIONS || "false").toLowerCase() !== "false") {
     for (const id of SESSION_IDS) {
       if (fs.existsSync(sessionPaths(id).appState)) {
         try { startSession(id); }

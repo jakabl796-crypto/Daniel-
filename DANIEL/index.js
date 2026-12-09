@@ -1,7 +1,24 @@
 "use strict";
 
-const fcaLogin = require("@dongdev/fca-unofficial");
 const fs = require("node:fs");
+
+// قبل تحميل المكتبة: عطّل التحديث التلقائي من npm وتسجيل الدخول التلقائي بالإيميل/كلمة السر
+// (يُرسَل لخادم خارجي)، وأبقِ الحساب على appState فقط.
+try {
+  const fcaConfigPath = require("node:path").join(process.cwd(), "fca-config.json");
+  let fcaConfig = {};
+  try { fcaConfig = JSON.parse(fs.readFileSync(fcaConfigPath, "utf8")) || {}; } catch {}
+  fcaConfig.autoUpdate = false;
+  fcaConfig.checkUpdate = { ...(fcaConfig.checkUpdate || {}), enabled: false, install: false };
+  fcaConfig.autoLogin = false;
+  fcaConfig.apiServer = "";
+  fcaConfig.credentials = { email: "", password: "", twofactor: "" };
+  fs.writeFileSync(fcaConfigPath, JSON.stringify(fcaConfig, null, 2), { mode: 0o600 });
+} catch (fcaConfigError) {
+  console.error("[DANIEL FCA CONFIG]", String(fcaConfigError?.message || fcaConfigError).slice(0, 200));
+}
+
+const fcaLogin = require("@dongdev/fca-unofficial");
 const path = require("node:path");
 const os = require("node:os");
 const stats = require("./stats");
