@@ -230,6 +230,7 @@ let currentBotId = "";
 let reportedOnline = false;
 let heartbeat = null;
 let stopped = false;
+let accountHaltScheduled = false;
 
 function writeBotStatus(online) {
   try {
@@ -311,6 +312,14 @@ fcaLogin({ appState }, { listenEvents: true, selfListen: false, emitReady: true 
         reportedOnline = false;
         writeBotStatus(false);
         console.error(`[DANIEL ACCOUNT] ${eventName}:`, sanitizeLog(details));
+        // فيسبوك رفض الحساب: أوقف الجلسة فوراً بدل الاستمرار في إرسال طلبات (مراقبة Devil وحماية Nik/Nm
+        // وغيرها تعيد المحاولة كل بضع ثوانٍ وتزيد من تقييد الحساب). لا إعادة تشغيل تلقائية؛
+        // ارفع appState جديداً من اللوحة وشغّل الجلسة يدوياً.
+        if (!accountHaltScheduled) {
+          accountHaltScheduled = true;
+          console.error(`[DANIEL ACCOUNT] تم إيقاف الجلسة ${SESSION_ID} تلقائياً بسبب ${eventName}.`);
+          setTimeout(() => { shutdown(`account event: ${eventName}`); process.exit(2); }, 500);
+        }
       });
     }
     api.on("rateLimit", details => {
