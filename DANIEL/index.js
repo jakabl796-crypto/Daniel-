@@ -361,9 +361,12 @@ fcaLogin({ appState }, { listenEvents: true, selfListen: false, emitReady: true 
     // تجاهل رسائل غير المطور بصمت تام، دون أوامر أو تفاعلات أو ردود.
     if (!isDeveloper) return;
 
-    danielMaybeAutoReact(event).catch(error =>
-      console.error("[DANIEL AUTO-REACTION]", sanitizeLog(error))
-    );
+    // التفاعل التلقائي العشوائي (كل 55 رسالة) نشاط آلي لم يطلبه المطور؛ معطّل ما لم يُفعَّل صراحةً.
+    if (process.env.DANIEL_AUTO_REACTION === "true") {
+      danielMaybeAutoReact(event).catch(error =>
+        console.error("[DANIEL AUTO-REACTION]", sanitizeLog(error))
+      );
+    }
 
     const body = String(event.body || "").trim();
     const data = loadData();
