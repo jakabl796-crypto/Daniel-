@@ -26,6 +26,7 @@ const { normalizeData } = require("./data-store");
 const { canExecuteCommand, canonicalCommand, ALLOWED_COMMANDS } = require("./command-access");
 const { createCommandSafety } = require("./command-safety");
 const { installThreadOperationGuard } = require("./thread-info-guard");
+const { installTypingDelay } = require("./reply-delay");
 
 const ROOT = path.resolve(__dirname, "..");
 const DATA_DIR = path.resolve(process.env.DANIEL_DATA_DIR || ROOT);
@@ -38,6 +39,7 @@ const DATA_FILE = path.join(DATA_DIR, `data${SESSION_SUFFIX}.json`);
 const STATUS_FILE = path.join(DATA_DIR, `bot-status${SESSION_SUFFIX}.json`);
 const CONFIG_FILE = path.join(DATA_DIR, "config.json");
 const MAX_COMMAND_LENGTH = 1500;
+// تأخير كل رسالة يرسلها البوت مع مؤشر "يكتب..." (انظر reply-delay.js). DANIEL_REPLY_DELAY_MS=0 يعطّله.
 
 function readJson(file, fallback = {}) {
   try {
@@ -270,6 +272,7 @@ fcaLogin({ appState }, { listenEvents: true, selfListen: false, emitReady: true 
     currentBotId = String(api.getCurrentUserID?.() || "");
     if (!currentBotId) throw new Error("لم تُرجع مكتبة الاتصال معرّف الحساب الحالي.");
     installThreadOperationGuard(api);
+    installTypingDelay(api);
   } catch (setupError) {
     console.error("[DANIEL INIT]", sanitizeLog(setupError));
     shutdown("initialization failed");
