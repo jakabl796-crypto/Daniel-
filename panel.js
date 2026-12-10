@@ -315,7 +315,22 @@ function saveSessionConfig(id, body) {
   return getSessionConfig(id);
 }
 
+// فواصل أمان بين عمليات تسجيل الدخول من نفس العنوان: تكرار الدخول السريع (إعادة تشغيل متتالية أو
+// جلستان تبدآن معاً) من أسباب تقييد إنشاء الجلسات في فيسبوك.
+const SESSION_RESTART_COOLDOWN_MS = Math.max(0, Number(process.env.SESSION_RESTART_COOLDOWN_MS ?? 60000) || 0);
+const SESSION_START_GAP_MS = Math.max(0, Number(process.env.SESSION_START_GAP_MS ?? 90000) || 0);
+const lastStartAt = new Map();
+
 function startSession(id) {
+  const now = Date.now();
+  const sinceSame = now - (lastStartAt.get(id) || 0);
+  if (lastStartAt.has(id) && sinceSame < SESSION_RESTART_COOLDOWN_MS) {
+    throw new Error(`انتظر ${Math.ceil((SESSION_RESTART_COOLDOWN_MS - sinceSame) / 1000)} ثانية قبل تشغيل الجلسة ${id} مرة أخرى؛ تكرار تسجيل الدخول السريع قد يقيّد الحساب.`);
+  }
+  const lastAny = Math.max(0, ...[...lastStartAt.values()]);
+  if (lastAny && now - lastAny < SESSION_START_GAP_MS) {
+    throw new Error(`انتظر ${Math.ceil((SESSION_START_GAP_MS - (now - lastAny)) / 1000)} ثانية بين تشغيل جلسة وأخرى.`);
+  }
   const current = processes.get(id);
   if (current && current.exitCode === null && current.signalCode === null) {
     throw new Error(`الجلسة ${id} تعمل بالفعل أو يجري إيقافها.`);
@@ -339,6 +354,7 @@ function startSession(id) {
   child.startedMs = Date.now();
   child.startedAt = new Date(child.startedMs).toISOString();
   processes.set(id, child);
+  lastStartAt.set(id, Date.now());
   pushLog(id, "panel", `تم تشغيل عملية الجلسة ${id} (PID ${child.pid || "..."}).`);
   appendStream(id, "stdout", child.stdout);
   appendStream(id, "stderr", child.stderr);
@@ -671,12 +687,14 @@ server.listen(PORT, HOST, () => {
   panelStatusTimer = setInterval(() => persistPanelStatus(true), 5000);
   panelStatusTimer.unref?.();
   if (String(process.env.AUTO_START_SESSIONS || "false").toLowerCase() !== "false") {
-    for (const id of SESSION_IDS) {
-      if (fs.existsSync(sessionPaths(id).appState)) {
+    SESSION_IDS.filter(id => fs.existsSync(sessionPaths(id).appState)).forEach((id, index) => {
+      const run = () => {
         try { startSession(id); }
         catch (error) { pushLog(id, "panel", `تعذر التشغيل التلقائي: ${error.message}`); }
-      }
-    }
+      };
+      if (index === 0) run();
+      else setTimeout(run, index * SESSION_START_GAP_MS + 1000).unref?.();
+    });
   }
 });
 
