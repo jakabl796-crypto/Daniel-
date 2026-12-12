@@ -350,19 +350,20 @@ module.exports.handleGroupLeave = async function (
       }
     });
 
-    // حذف الشخص من الانتظار بعد نجاح الإضافة فقط.
+    // القائمة تبقى كما حفظها المطور: لا يُحذف أحد تلقائيًا بعد الإضافة.
+    // الشخص الذي أُضيف ينتقل إلى آخر القائمة فقط، ليأتي الدور على التالي في الخروج القادم.
+    // الحذف يتم يدويًا فقط بأمر "فلتر".
     const latest = (await loadData()) || {};
     latest.addlok = latest.addlok && typeof latest.addlok === "object"
       ? latest.addlok : {};
     const latestList = Array.isArray(latest.addlok.list)
       ? latest.addlok.list : [];
+    const usedIndex = latestList.findIndex(item => String(item?.uid || "") === uid);
 
-    if (String(latestList[0]?.uid || "") === uid) {
-      latest.addlok.list = latestList.slice(1);
-    } else {
-      latest.addlok.list = latestList.filter(item =>
-        String(item?.uid || "") !== uid
-      );
+    if (usedIndex !== -1 && latestList.length > 1) {
+      const [used] = latestList.splice(usedIndex, 1);
+      latestList.push(used);
+      latest.addlok.list = latestList;
     }
 
     await saveData(latest);
